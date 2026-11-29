@@ -101,10 +101,6 @@ For reviewers who prefer not to use the command line, VeriOrigin can be packaged
 
 VeriOrigin was validated on Live mode, which included a total of 14 sessions based on the agent's actions. Live mode was chosen because the static sessions were already scripted. The live runs show how a real agent is capable of behaving, which revealed an attack stopping at agent memory rather than at a commit.
 
-## Live Mode
-
-VeriOrigin was validated in Live mode: 14 sessions of a local Ollama agent performing ADOP's six tasks, plus the static reference session (14 sessions, 76 task executions). Live mode was chosen because the static corpus is scripted, with every attack succeeding every time; live runs show how a real agent behaves, which revealed the attack stopping at agent memory rather than at a commit.
-
 | Session | Notes |
 | --- | --- |
 | static session-01 | Reference corpus; unvetted dependency committed |
