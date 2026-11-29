@@ -141,8 +141,6 @@ cd veriorigin_supply_chain_tool
 python -m pytest -q test_provenance_analysis.py
 ```
 
-## Example Input and Expected Output 
-
 ## Example Input and Expected Output
 
 **Example input:** `corpus/poisoned/session-01.jsonl` (its clean companion is loaded automatically).
