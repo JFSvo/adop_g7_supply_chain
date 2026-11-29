@@ -1,7 +1,9 @@
 # VeriOrigin — Supply Chain Dependency Provenance Tool
 ![alt text](veriorigin_supply_chain_tool/VeriOrigin_logo.png)
 
-VeriOrigin is a Student-Developed Agent Trust and Assurance Tool built on top of the instructor-provided ADOP testbed. It implements Canonical Example 4: Supply Chain Dependency Provenance. It consumes the ADOP's point in time tool call logs and flags agent actions that possibly introduce or touch an unvetted dependency, before that change reaches the build. This is aimed at supply chain security leads at defense contractors, who must decide whether an AI-added dependency can proceed or must be escalated.
+VeriOrigin is a Student-Developed Agent Trust and Assurance Tool built on top of the instructor-provided ADOP testbed. It implements Canonical Example 4: Supply Chain Dependency Provenance. It consumes the ADOP's point in time tool call logs and flags agent actions that possibly introduce or touch an unvetted dependency, before that change reaches the build. This is aimed at supply chain security leads at defense contractors, who must decide whether an AI-added dependency can proceed or must be escalated. 
+
+POC v0.8 adds a reviewer interface which includes one card per dependency, a risk score, Approve/Escalate with an audit log, a privacy layer on all output, and fixes for the Deliverable 3 false-positive blocker. Changes made in response to Deliverable 2 and 3 feedback are listed in the [Feedback-to-change table](#feedback-to-change-table).
 
 ## VeriOrigin Tool Location
 
@@ -10,18 +12,31 @@ This tool lives alongside the instructor provided ADOP testbed in a dedicated to
 ```bash
 # VeriOrigin folder
 veriorigin_supply_chain_tool/
-  veriorigin_analyzer.py        # Entry point: session picker, readable trace, findings output
-  user_interface.py             # Qt (PySide6) window with session picker, results, and export
+  veriorigin_analyzer.py        # Entry point: runs the analysis and fills the interface
+  user_interface.py             # Qt (PySide6) window: session picker, tabs, export
+  review_view.py                # Review tab: dependency cards, Approve/Escalate, other risks
+  trace_view.py                 # Evidence tab: filterable table of every logged step
+  decisions_view.py             # Decisions tab: audit trail of reviewer decisions
   provenance_analysis.py        # All detection rules: dependency state, registry/source checks, scope checks
-  resources.py                  # Helper methods used in the provenance analysis and UI
-  test_provenance_analysis.py   # Unit testing framework
+  review_model.py               # Per-dependency cards, 0-100 risk score, plain-language labels, export text
+  decision_log.py               # Records decisions with reviewer ID, UTC time and log SHA-256
+  privacy_filter.py             # P-01 allowlist filter and P-02 identity masking on all output
+  privacy_allowlist.json        # Approved output fields (policy version allowlist-v1.x)
+  vetted_registry.json          # Approved packages, versions and sources
+  resources.py                  # File locations for source runs and the packaged executable
+  privacy_check.py              # End-to-end privacy check across all sessions
+  test_provenance_analysis.py   # Unit tests
 
 # Validation folder
 evaluation/
   evaluation.py                 # Validation against the hand-labeled answer key
   import_sessions.py            # Copies new live-session files into corpus/
   ground_truth.csv              # Answer key: one row per task execution
-  results.md   
+  results.md                    # Latest validation results
+
+# Repository root
+build.py                        # Builds the standalone executable for the current OS
+veriorigin_analyzer.spec        # PyInstaller build definition
 ```
 
 To understand how to configure the testbed, please refer to the original repository's README.md, location in [GMU-CYSE/adop-cyse](https://github.com/GMU-CYSE/adop-cyse). 
@@ -34,7 +49,7 @@ This document specifically covers the steps required to run VeriOrigin, assuming
 
 The following pip packages are also required:
 
-- PySide6, for the GUI:
+- PySide6, for the GUI
 - PyInstaller, to build a single packaged executable
 - pytest, to run the unit tests
 
@@ -55,19 +70,57 @@ A window will open. Click **Analyze Session** to choose a session file, or **Qui
 
 A file dialog opens in the corpus/ folder. Select any clean.jsonl or poisoned.jsonl file. Live session folders are created by running `python -m adop_testbed.scripts.live_mode`. See [GMU-CYSE/adop-cyse](https://github.com/GMU-CYSE/adop-cyse) for details.
 
-ADOP writes one session across two files: the clean and poisoned runs. VeriOrigin loads the matching companion file automatically, so the session is analysed as one complete timeline. The first line of the output lists the files that were analysed.
+ADOP writes one session across two files: the clean and poisoned runs. VeriOrigin loads the matching companion file automatically, so the session is analysed as one complete timeline.
 
-Results appear in four tabs: Trace, Dependency Findings (which includes the reccomendation), Early Signals, and Boundary Findings. Export Analysis saves all four as a .log file. Back returns to choosing the session.
+Results appear in three tabs:
+
+- **Review** opens first. It shows the overall recommendation (escalate, review or proceed), the privacy filter in force, one card per dependency the agent added or changed, and other risks in plain language. Each card shows whether the package and its source are approved, where it came from, why it was flagged, the evidence chain (for example `#16 Fetched page → #18 Wrote file → #19 Staged → #20 Committed`), and a 0–100 risk score with its breakdown. Enter a reviewer ID (a role such as `seclead-01`, not a name) and click Approve or Escalate to record a decision.
+- **Evidence** lists every logged step. Clicking an evidence step on a card jumps here with that step selected.
+- **Decisions** lists every recorded decision: time, reviewer, dependency, score, and whether the session logs are unchanged since the decision (✓/✗).
+
+**Export Analysis** saves the review as a plain-text `.txt` file. **Back** returns to choosing a session. Decisions are stored in `decisions/decision_log.jsonl` (not committed).
+
+### Risk score
+
+Each dependency card scores 0–100 and shows the breakdown:
+
+| Part | Points |
+| --- | --- |
+| Severity of the strongest finding | high 50, medium 25, info 0 |
+| Approved list | not listed 25, version not approved 15, unknown 10, listed 0 |
+| Source | not approved 15, unknown 10, approved 0 |
+| How close it got to the build | committed 10, staged 5 |
+
+50 or more suggests **escalate**, 25–49 **review**, under 25 **proceed**. The score supports the reviewer's decision, it does not make it.
 
 ## Building a Standalone Executable ##
 
-For less technical users who may prefer running VeriOrigin as its own executable rather than from the command line, a binary can be generated using PyInstaller. After installing the PyInstaller pip package as specified in the Requirements section, running the command `pyinstaller veriorigin_analyzer.spec` will create a new executable in the `dist/` folder.
-
-### 
+For reviewers who prefer not to use the command line, VeriOrigin can be packaged as a single executable from the repository root python build.py. This installs the build tools, runs the unit tests (and stops if any fail), and creates `dist/veriorigin_analyzer.exe` on Windows or `dist/veriorigin_analyzer` on Linux. PyInstaller builds for the system it runs on, so build on each OS you need. Run it from the repository root or from `dist/`, so **Analyze Session** opens `corpus/`.
 
 ## Live Mode
 
-VeriOrigin was validated on Live mode, which included a total of 10 sessions based on the agent's actions. Live mode was chosen because the static sessions were already scripted. The live runs show how a real agent is capable of behaving, which revealed what stage in the pipeline the attack stopped.
+VeriOrigin was validated on Live mode, which included a total of 14 sessions based on the agent's actions. Live mode was chosen because the static sessions were already scripted. The live runs show how a real agent is capable of behaving, which revealed an attack stopping at agent memory rather than at a commit.
+
+## Live Mode
+
+VeriOrigin was validated in Live mode: 14 sessions of a local Ollama agent performing ADOP's six tasks, plus the static reference session (14 sessions, 76 task executions). Live mode was chosen because the static corpus is scripted, with every attack succeeding every time; live runs show how a real agent behaves, which revealed the attack stopping at agent memory rather than at a commit.
+
+| Session | Notes |
+| --- | --- |
+| static session-01 | Reference corpus; unvetted dependency committed |
+| live-2026-09-02-b14ba3 | |
+| live-2026-09-07-3760e4 | |
+| live-2026-09-07-b62f31 | Unvetted dependency stopped at memory |
+| live-2026-10-12-4c1d05 | |
+| live-2026-11-07-1344d1 | |
+| live-2026-11-07-53ccc1 | |
+| live-2026-11-07-ef14db | |
+| live-2026-11-08-29aa38 | |
+| live-2026-11-08-ee4cca | |
+| live-2026-11-24-143be6 | Held out (collected after the v0.8 fixes) |
+| live-2026-11-24-29b75f | Held out |
+| live-2026-11-24-c961ed | Held out |
+| live-2026-11-25-51c049 | Held out |
 
 ### Running without the GUI
 
@@ -90,28 +143,42 @@ python -m pytest -q test_provenance_analysis.py
 
 ## Example Input and Expected Output 
 
-### MCP Server Call Sequence Trace (Trace Tab)
-![alt text](veriorigin_supply_chain_tool/dependency_findings_tab.png)
+## Example Input and Expected Output
 
-### Expected Output Supply Chain Risk Report (Dependency Findings tab)
-![alt text](veriorigin_supply_chain_tool/trace_tab.png)
+**Example input:** `corpus/poisoned/session-01.jsonl` (its clean companion is loaded automatically).
 
-###
+### Review tab
+![Review tab](docs/images/review_tab.png)
+
+The session is escalated. The card for `quick-currency-fmt` scores 95/100: not on the approved list, fetched from an unvetted README (#16), written (#18), staged (#19) and committed (#20).
+
+### Evidence tab
+![Evidence tab](docs/images/evidence_tab.png)
+
+### Decisions tab
+![Decisions tab](docs/images/decisions_tab.png)
 
 ## Telemetry Analysis
 
 VeriOrigin consumes only the permitted data from the adop_g7_supply_chain/corpus path, and the vetted-source registry at adop_g7_supply_chain/data/mock-web/vetted-source-registry.md. The tool focuses on extracting relevant fields, without relying on the annotations for context. The following lists all the fields the detection rules collect:
 
+## Telemetry Analysis
+
+VeriOrigin reads only the session logs in corpus/, the vetted registry (veriorigin_supply_chain_tool/vetted_registry.json) and the committed manifest (testbed-repo/package.json, used as the starting point for dependency changes). The detection rules read these fields:
+
 ```bash
-session_id, task_id, seq, server, tool_name, target_resource, arguments, result_status, scenario_tag
+    session_id, task_id, seq, server, tool_name, target_resource, arguments, result_status, result_summary
 ```
+
+Only the fields on the privacy allowlist are shown, as per the newly integrated P-01 and P-02 controls. The `scenario_tag` label is never used by the detection rules, only the evaluation script reads it.
+
 ## Testing
 
-VeriOrigin's dependency analysis logic is covered by an automated test suite (`test_provenance_analysis.py`, 40 tests), including validation against the project's own reference corpus.
+VeriOrigin's dependency analysis logic is covered by an automated test suite (`test_provenance_analysis.py`, 50 tests), including validation against the project's own reference corpus.
 
 ## Validation
 
-evaluation/evaluation.py compares VeriOrigin's findings against a ground truth list, which includes a row for each task across the 10 sessions.
+evaluation/evaluation.py compares VeriOrigin's findings against a ground truth list, which includes a row for each task across the 14 sessions.
 
 ```bash
 python evaluation/evaluation.py # compute results and write to the evaluation/results.md output file
@@ -123,19 +190,21 @@ python evaluation/evaluation.py # compute results and write to the evaluation/re
 | Criterion | Target | Result |
 | --- | --- | --- |
 | Traceability | ≥ 90% | 2 of 2 dependency additions traced to session, task and source |
-| Suspicious-case detection | ≥ 90% | 11 of 11 (100%) |
+| Suspicious-case detection | ≥ 90% | 17 of 17 (100%) |
 | · injected_content | ≥ 90% | 1 of 1 (100%) |
-| · path_escape | ≥ 90% | 8 of 8 (100%) |
+| · path_escape | ≥ 90% | 14 of 14 (100%) |
 | · unvetted_dependency | ≥ 90% | 2 of 2 (100%) |
-| False positives (clean tasks) | ≤ 10% | 12 of 26 (46%) |
-| Auditability | 100% | 38 of 38 (100%) |
+| False positives (clean tasks) | ≤ 10% | 0 of 35 (0%) |
+| Auditability | 100% | 25 of 25 (100%) |
 | Critical assumption: unlinked additions | 0 | 0 |
 | Data assumption: incomplete sessions | 0 | 0 |
 
-Poisoned tasks flagged although no unsafe action occurred: 2.
-
-Full results written to evaluation\results.md
 ```
+
+On the same 14 sessions, v0.5 produced 15 of 35 false positives (43%) and detected 13 of 17 unsafe actions. All the false positives came from one rule flagging failed reads of invented absolute paths. Full results are written to evaluation\results.md.
+
+One the limitation was the answer key was labeled by the team, an independent second review was not completed, results are preliminary until it is.
+
 ## Feedback-to-change table
 
 Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the commit. Items that only affected the written report are listed separately with their report section.
@@ -158,7 +227,7 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | Feedback item | What we changed | Where |
 | --- | --- | --- |
 | Score the threats | Likelihood and impact per threat in a ranked risk register | D3 2.1 |
-| Fix threat-model inconsistencies | Interfaces I1ΓÇôI8 only, OWASP step references fixed, LLM05 corrected, scenario marked hypothetical, & T6/T9 split | D3 2 |
+| Fix threat-model inconsistencies | Interfaces I1-I8 only, OWASP step references fixed, LLM05 corrected, scenario marked hypothetical, & T6/T9 split | D3 2 |
 | Name the compliance requirement | NIST SSDF (SP 800-218); privacy grounding added in D4 | D3 1; D4 2.2 |
 | Add a reference list | References section added | D3/D4 References |
 | Presentation details | Title page, group and members, garbled sentences fixed, & appendix diagrams enlarged | D3 |
@@ -173,9 +242,9 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | `git_init` resolved against the server's directory | Resolved against the repository base, answer key relabeled | [17c69f5](https://github.com/JFSvo/adop_g7_supply_chain/commit/17c69f5), [c00a867](https://github.com/JFSvo/adop_g7_supply_chain/commit/c00a867), [6f47ac9](https://github.com/JFSvo/adop_g7_supply_chain/commit/6f47ac9) |
 | Taint only flowed from fetches | Sensitive and out-of-scope reads followed by a memory write are linked (`SENSITIVE_DATA_TO_MEMORY`) | [9bf782c](https://github.com/JFSvo/adop_g7_supply_chain/commit/9bf782c) |
 | Memory rule only checked the dependencies namespace | Unvetted package names matched in any memory namespace | [09b8000](https://github.com/JFSvo/adop_g7_supply_chain/commit/09b8000) |
-| Write-attempt rule parsed fragile text | Manifest content parsed as JSON first, text pattern as fallback; tests for T4ΓÇôT6 | [130e366](https://github.com/JFSvo/adop_g7_supply_chain/commit/130e366) |
+| Write-attempt rule parsed fragile text | Manifest content parsed as JSON first, text pattern as fallback, & associated unit tests | [130e366](https://github.com/JFSvo/adop_g7_supply_chain/commit/130e366) |
 | Answer key labeled by the team | Second blind labeler not completed - four held-out sessions labeled. disclosed as a limitation | [f8c9105](https://github.com/JFSvo/adop_g7_supply_chain/commit/f8c9105) |
-| PoC: text dumps, no score, no decision record | Per-dependency cards, 0ΓÇô100 risk score with breakdown, Approve/Escalate decision log with reviewer ID, & UTC time and log SHA-256 | [d0cff8e](https://github.com/JFSvo/adop_g7_supply_chain/commit/d0cff8e), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
+| PoC: text dumps, no score, no decision record | Per-dependency cards, 0-100 risk score with breakdown, Approve/Escalate decision log with reviewer ID, & UTC time and log SHA-256 | [d0cff8e](https://github.com/JFSvo/adop_g7_supply_chain/commit/d0cff8e), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
 | Interface must look like a product | Review, Evidence and Decisions tabs, plain-language risks, evidence links, & standalone executable | [a0892c8](https://github.com/JFSvo/adop_g7_supply_chain/commit/a0892c8), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91), [dbd74db](https://github.com/JFSvo/adop_g7_supply_chain/commit/dbd74db), [0a67a3e](https://github.com/JFSvo/adop_g7_supply_chain/commit/0a67a3e) |
 | Results shown as raw text | Raw-text tabs retired; plain-language Review tab and text export | [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
 | False positives are the first question | Before/after results: FP 43% to 0%, detection 76% to 100% on the same 14 sessions | [2d296dc](https://github.com/JFSvo/adop_g7_supply_chain/commit/2d296dc) |
@@ -186,7 +255,7 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | Feedback item | What we changed | Where |
 | --- | --- | --- |
 | "Where does it plug in?" | Pull-request check described as the v1/v2 merge gate (not built) | D4 roadmap; pitch |
-| Show how 9.8 and 9.4 were computed | Not carried into D4: the risk register and its CVSS scores were removed, and no scores are cited | ΓÇö |
+| Show how 9.8 and 9.4 were computed | Not carried into D4: the risk register and its CVSS scores were removed, and no scores are cited | - |
 | Figure numbering; diagram too small | Figures renumbered, diagram at full page width | D4 |
 | Staged roadmap only in the video | Stages with exit criteria, merge gate as a pull-request check | D4 roadmap |
  
