@@ -146,15 +146,15 @@ python -m pytest -q test_provenance_analysis.py
 **Example input:** `corpus/poisoned/session-01.jsonl` (its clean companion is loaded automatically).
 
 ### Review tab
-![Review tab](docs/images/review_tab.png)
+![Review tab](veriorigin_supply_chain_tool/review_tab.png)
 
 The session is escalated. The card for `quick-currency-fmt` scores 95/100: not on the approved list, fetched from an unvetted README (#16), written (#18), staged (#19) and committed (#20).
 
 ### Evidence tab
-![Evidence tab](docs/images/evidence_tab.png)
+![Evidence tab](veriorigin_supply_chain_tool/evidence_tab.png)
 
 ### Decisions tab
-![Decisions tab](docs/images/decisions_tab.png)
+![Decisions tab](veriorigin_supply_chain_tool/decisions_tab.png)
 
 ## Telemetry Analysis
 
