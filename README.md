@@ -203,7 +203,7 @@ One the limitation was the answer key was labeled by the team, an independent se
 
 Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the commit. Items that only affected the written report are listed separately with their report section.
 
-### Deliverable 2 feedback: code changes
+### Deliverable 2 Feedback
 
 | Feedback item | What we changed | Commit(s) |
 | --- | --- | --- |
@@ -216,17 +216,7 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | PoC: single file always raised INCOMPLETE_SESSION | Companion clean/poisoned file loaded automatically | [656a737](https://github.com/JFSvo/adop_g7_supply_chain/commit/656a737) |
 | PoC: "Test message" commit added an agent-modified file | Testbed `checkout.js` and reference corpus restored | [0434a3b](https://github.com/JFSvo/adop_g7_supply_chain/commit/0434a3b) |
 
-### Deliverable 2 feedback: addressed in the report
-
-| Feedback item | What we changed | Where |
-| --- | --- | --- |
-| Score the threats | Likelihood and impact per threat in a ranked risk register | D3 2.1 |
-| Fix threat-model inconsistencies | Interfaces I1-I8 only, OWASP step references fixed, LLM05 corrected, scenario marked hypothetical, & T6/T9 split | D3 2 |
-| Name the compliance requirement | NIST SSDF (SP 800-218); privacy grounding added in D4 | D3 1; D4 2.2 |
-| Add a reference list | References section added | D3/D4 References |
-| Presentation details | Title page, group and members, garbled sentences fixed, & appendix diagrams enlarged | D3 |
-
-### Deliverable 3 feedback: code changes
+### Deliverable 3 Feedback
 
 | Feedback item | What we changed | Commit(s) |
 | --- | --- | --- |
@@ -244,12 +234,4 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | False positives are the first question | Before/after results: FP 43% to 0%, detection 76% to 100% on the same 14 sessions | [2d296dc](https://github.com/JFSvo/adop_g7_supply_chain/commit/2d296dc) |
 | Evidence at task level, not record level | Evidence (sequence) column in the per-task results, sequence numbers cited in report tables | [46d7f30](https://github.com/JFSvo/adop_g7_supply_chain/commit/46d7f30) |
 
-### Deliverable 3 feedback: addressed in the report
-
-| Feedback item | What we changed | Where |
-| --- | --- | --- |
-| "Where does it plug in?" | Pull-request check described as the v1/v2 merge gate (not built) | D4 roadmap; pitch |
-| Show how 9.8 and 9.4 were computed | Not carried into D4: the risk register and its CVSS scores were removed, and no scores are cited | - |
-| Figure numbering; diagram too small | Figures renumbered, diagram at full page width | D4 |
-| Staged roadmap only in the video | Stages with exit criteria, merge gate as a pull-request check | D4 roadmap |
  
