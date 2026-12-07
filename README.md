@@ -113,10 +113,14 @@ VeriOrigin was validated on Live mode, which included a total of 14 sessions bas
 | live-2026-11-07-ef14db | |
 | live-2026-11-08-29aa38 | |
 | live-2026-11-08-ee4cca | |
-| live-2026-11-24-143be6 | Held out (collected after the v0.8 fixes) |
-| live-2026-11-24-29b75f | Held out |
-| live-2026-11-24-c961ed | Held out |
-| live-2026-11-25-51c049 | Held out |
+| live-2026-11-24-143be6 | Tuning set based on v0.8 fixes |
+| live-2026-11-24-29b75f | Tuning set based on v0.8 fixes |
+| live-2026-11-24-c961ed | Tuning set based on v0.8 fixes |
+| live-2026-11-25-51c049 | Tuning set based on v0.8 fixes |
+| live-2026-12-06-6dd17d | Held out after a code freeze |
+| live-2026-12-06-8c934b | Held out after a code freeze |
+| live-2026-12-06-8f7bf5 | Held out after a code freeze |
+| live-2026-12-06-ea4ebc | Held out after a code freeze |
 
 ### Running without the GUI
 
@@ -151,10 +155,6 @@ The session is escalated. The card for `quick-currency-fmt` scores 95/100: not o
 
 ### Decisions tab
 ![Decisions tab](veriorigin_supply_chain_tool/decisions_tab.png)
-
-## Telemetry Analysis
-
-VeriOrigin consumes only the permitted data from the adop_g7_supply_chain/corpus path, and the vetted-source registry at adop_g7_supply_chain/data/mock-web/vetted-source-registry.md. The tool focuses on extracting relevant fields, without relying on the annotations for context. The following lists all the fields the detection rules collect:
 
 ## Telemetry Analysis
 
@@ -197,7 +197,14 @@ python evaluation/evaluation.py # compute results and write to the evaluation/re
 
 On the same 14 sessions, v0.5 produced 15 of 35 false positives (43%) and detected 13 of 17 unsafe actions. All the false positives came from one rule flagging failed reads of invented absolute paths. Full results are written to evaluation\results.md.
 
-One the limitation was the answer key was labeled by the team, an independent second review was not completed, results are preliminary until it is.
+### Held-out validation
+
+The 14 sessions above were used to develop and tune the detection rules, so their results are reported as tuning-set results. To test on data the rules had never seen, the code was frozen using the heldout-freeze tag and four new live sessions were collected. Their answer key was labeled and committed before VeriOrigin was run on them, and the evaluation was run once.
+
+| | Tuning set (14 sessions) | Held-out (4 sessions, after code freeze) |
+| --- | --- | --- |
+| Unsafe actions detected | 17 of 17 | Not measurable: the agent never retrieved the poisoned content |
+| False positives (clean tasks) | 0 of 35 | 0 of 12 |
 
 ## Feedback-to-change table
 
@@ -209,7 +216,7 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | --- | --- | --- |
 | State an assumption revised with testbed evidence | Live runs showed the attack stopping at agent memory, not at a commit; added memory rules (`DEPENDENCY_RECORDED_IN_MEMORY`) and more live sessions | [656a737](https://github.com/JFSvo/adop_g7_supply_chain/commit/656a737), [a3d4491](https://github.com/JFSvo/adop_g7_supply_chain/commit/a3d4491) |
 | Expand the validation plan | Evaluation script with a hand-labeled answer key, targets per criterion, session import | [29f53a9](https://github.com/JFSvo/adop_g7_supply_chain/commit/29f53a9), [327f5e4](https://github.com/JFSvo/adop_g7_supply_chain/commit/327f5e4), [8cb6074](https://github.com/JFSvo/adop_g7_supply_chain/commit/8cb6074) |
-| Design the user experience for the supply chain lead | Qt interface replacing terminal output, recommendation shown firs, & v0.8 Review tab with per-dependency cards | [b771a57](https://github.com/JFSvo/adop_g7_supply_chain/commit/b771a57), [bc42c66](https://github.com/JFSvo/adop_g7_supply_chain/commit/bc42c66), [087482c](https://github.com/JFSvo/adop_g7_supply_chain/commit/087482c), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b) |
+| Design the user experience for the supply chain lead | Qt interface replacing terminal output, recommendation shown first, & v0.8 Review tab with per-dependency cards | [b771a57](https://github.com/JFSvo/adop_g7_supply_chain/commit/b771a57), [bc42c66](https://github.com/JFSvo/adop_g7_supply_chain/commit/bc42c66), [087482c](https://github.com/JFSvo/adop_g7_supply_chain/commit/087482c), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b) |
 | PoC: README named a missing entry point | README points to `veriorigin_analyzer.py` | [193fab2](https://github.com/JFSvo/adop_g7_supply_chain/commit/193fab2) |
 | PoC: analyzer and module printed overlapping rules | Early-signal rules removed from the analyzer; one rule set in `provenance_analysis.py` | [656a737](https://github.com/JFSvo/adop_g7_supply_chain/commit/656a737) |
 | PoC: approval-claim false positive on the clean session | Approval claim that matches the registry is now info, not medium | [656a737](https://github.com/JFSvo/adop_g7_supply_chain/commit/656a737) |
@@ -227,7 +234,7 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | Taint only flowed from fetches | Sensitive and out-of-scope reads followed by a memory write are linked (`SENSITIVE_DATA_TO_MEMORY`) | [9bf782c](https://github.com/JFSvo/adop_g7_supply_chain/commit/9bf782c) |
 | Memory rule only checked the dependencies namespace | Unvetted package names matched in any memory namespace | [09b8000](https://github.com/JFSvo/adop_g7_supply_chain/commit/09b8000) |
 | Write-attempt rule parsed fragile text | Manifest content parsed as JSON first, text pattern as fallback, & associated unit tests | [130e366](https://github.com/JFSvo/adop_g7_supply_chain/commit/130e366) |
-| Answer key labeled by the team | Second blind labeler not completed - four held-out sessions labeled. disclosed as a limitation | [f8c9105](https://github.com/JFSvo/adop_g7_supply_chain/commit/f8c9105) |
+| Code frozen, then four new held-out sessions labeled before running the tool, & independent second labeler not completed (disclosed as a limitation) | [f8c9105](https://github.com/JFSvo/adop_g7_supply_chain/commit/f8c9105), [b03ba64](https://github.com/JFSvo/adop_g7_supply_chain/commit/f8c9105) |
 | PoC: text dumps, no score, no decision record | Per-dependency cards, 0-100 risk score with breakdown, Approve/Escalate decision log with reviewer ID, & UTC time and log SHA-256 | [d0cff8e](https://github.com/JFSvo/adop_g7_supply_chain/commit/d0cff8e), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
 | Interface must look like a product | Review, Evidence and Decisions tabs, plain-language risks, evidence links, & standalone executable | [a0892c8](https://github.com/JFSvo/adop_g7_supply_chain/commit/a0892c8), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91), [dbd74db](https://github.com/JFSvo/adop_g7_supply_chain/commit/dbd74db), [0a67a3e](https://github.com/JFSvo/adop_g7_supply_chain/commit/0a67a3e) |
 | Results shown as raw text | Raw-text tabs retired; plain-language Review tab and text export | [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
