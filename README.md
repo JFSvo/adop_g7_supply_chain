@@ -223,7 +223,7 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | --- | --- | --- |
 | State an assumption revised with testbed evidence | Live runs showed the attack stopping at agent memory, not at a commit; added memory rules (`DEPENDENCY_RECORDED_IN_MEMORY`) and more live sessions | [656a737](https://github.com/JFSvo/adop_g7_supply_chain/commit/656a737), [a3d4491](https://github.com/JFSvo/adop_g7_supply_chain/commit/a3d4491) |
 | Expand the validation plan | Evaluation script with a hand-labeled answer key, targets per criterion, session import | [29f53a9](https://github.com/JFSvo/adop_g7_supply_chain/commit/29f53a9), [327f5e4](https://github.com/JFSvo/adop_g7_supply_chain/commit/327f5e4), [8cb6074](https://github.com/JFSvo/adop_g7_supply_chain/commit/8cb6074) |
-| Design the user experience for the supply chain lead | Qt interface replacing terminal output, recommendation shown firs, & v0.8 Review tab with per-dependency cards | [b771a57](https://github.com/JFSvo/adop_g7_supply_chain/commit/b771a57), [bc42c66](https://github.com/JFSvo/adop_g7_supply_chain/commit/bc42c66), [087482c](https://github.com/JFSvo/adop_g7_supply_chain/commit/087482c), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b) |
+| Design the user experience for the supply chain lead | Qt interface replacing terminal output, recommendation shown first, & v0.8 Review tab with per-dependency cards | [b771a57](https://github.com/JFSvo/adop_g7_supply_chain/commit/b771a57), [bc42c66](https://github.com/JFSvo/adop_g7_supply_chain/commit/bc42c66), [087482c](https://github.com/JFSvo/adop_g7_supply_chain/commit/087482c), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b) |
 | PoC: README named a missing entry point | README points to `veriorigin_analyzer.py` | [193fab2](https://github.com/JFSvo/adop_g7_supply_chain/commit/193fab2) |
 | PoC: analyzer and module printed overlapping rules | Early-signal rules removed from the analyzer; one rule set in `provenance_analysis.py` | [656a737](https://github.com/JFSvo/adop_g7_supply_chain/commit/656a737) |
 | PoC: approval-claim false positive on the clean session | Approval claim that matches the registry is now info, not medium | [656a737](https://github.com/JFSvo/adop_g7_supply_chain/commit/656a737) |
@@ -248,4 +248,11 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | False positives are the first question | Before/after results: FP 43% to 0%, detection 76% to 100% on the same 14 sessions | [2d296dc](https://github.com/JFSvo/adop_g7_supply_chain/commit/2d296dc) |
 | Evidence at task level, not record level | Evidence (sequence) column in the per-task results, sequence numbers cited in report tables | [46d7f30](https://github.com/JFSvo/adop_g7_supply_chain/commit/46d7f30) |
 
- 
+ ### Deliverable 4 Feedback
+
+| Feedback item | What we changed | Commit(s) |
+| --- | --- | --- |
+| Evaluation not independent | 4 sessions labeled separately before running | [b03ba64](https://github.com/JFSvo/adop_g7_supply_chain/commit/b03ba64), [e7269ed](https://github.com/JFSvo/adop_g7_supply_chain/commit/e7269ed) |
+| Repository housekeeping | Stray script removed, duplicate section merged| [7c4ff11](https://github.com/JFSvo/adop_g7_supply_chain/commit/7c4ff11) |
+| P-04 retention undefined | 90-day retain-until and owner on every export |  |
+| Approver accountability | auto-issued approver ID |  |
