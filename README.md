@@ -254,5 +254,5 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | --- | --- | --- |
 | Evaluation not independent | 4 sessions labeled separately before running | [b03ba64](https://github.com/JFSvo/adop_g7_supply_chain/commit/b03ba64), [e7269ed](https://github.com/JFSvo/adop_g7_supply_chain/commit/e7269ed) |
 | Repository housekeeping | Stray script removed, duplicate section merged| [7c4ff11](https://github.com/JFSvo/adop_g7_supply_chain/commit/7c4ff11) |
-| P-04 retention undefined | 90-day retain-until and owner on every export |  |
-| Approver accountability | auto-issued approver ID |  |
+| P-04 retention undefined | 90-day retain-until and owner on every export | [c067d7d](https://github.com/JFSvo/adop_g7_supply_chain/commit/c067d7d) |
+| Approver accountability | auto-issued approver ID | [c067d7d](https://github.com/JFSvo/adop_g7_supply_chain/commit/c067d7d) |
