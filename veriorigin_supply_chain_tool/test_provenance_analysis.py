@@ -374,5 +374,28 @@ class PrivacyFilterTests(unittest.TestCase):
         self.assertNotIn("arguments", shown)                              # P-01: raw arguments withheld
         self.assertNotIn("result_summary", shown)
         
+
+# P-04: every export states how long it is kept and who deletes it
+class RetentionTests(unittest.TestCase):
+
+    def test_export_states_retention_date_and_owner(self):
+        from datetime import date
+        from review_model import export_text
+        report = {"session_id": "s", "recommendation": "review", "findings": [],
+                  "privacy": {"policy_version": "allowlist-v1.1", "withheld_fields": []}}
+        text = export_text(report, [], [], [], [], today=date(2026, 12, 7))
+        self.assertIn("Retain until: 2027-03-07 (90 days, P-04)", text)
+        self.assertIn("Deletion owner: supply chain security lead", text)
+
+# P-02 ensuring no session is traceable to a developer
+class ApproverIdTests(unittest.TestCase):
+    def test_approver_id_is_random_stable_and_valid(self):
+        from decision_log import REVIEWER_ID, approver_id
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "approver_id.txt"
+            first = approver_id(path)
+            self.assertEqual(approver_id(path), first)          # reused, not regenerated
+            self.assertTrue(first.startswith("apr-") and REVIEWER_ID.match(first))
+        
 if __name__ == "__main__":
     unittest.main()

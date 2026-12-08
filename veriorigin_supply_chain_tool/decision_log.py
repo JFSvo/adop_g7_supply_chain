@@ -6,10 +6,26 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+import secrets
+
 
 # Next to the .exe when packaged (the bundle folder is temporary), else in the project root
 _BASE = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
 DEFAULT_LOG = _BASE / "decisions" / "decision_log.jsonl"
+
+PROJECT = Path(__file__).resolve().parent.parent
+APPROVER_FILE = PROJECT / "decisions" / "approver_id.txt"
+
+# A pseudonymous ID: random, created once, then reused. Never derived from a name.
+def approver_id(path=None):
+    path = Path(path or APPROVER_FILE)
+    if path.is_file():
+        return path.read_text(encoding="utf-8").strip()
+    new = "apr-" + secrets.token_hex(4)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(new + "\n", encoding="utf-8")
+    return new
+
 DECISIONS = ("approve", "escalate")
 REVIEWER_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")  # a role ID such as seclead-01, not a person's name
 

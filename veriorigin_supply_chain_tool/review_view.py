@@ -2,7 +2,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
                                QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
-from decision_log import record_decision
+from decision_log import approver_id, record_decision
 from review_model import ACTION_LABELS, evidence_steps, rule_label
 
 ACTION_COLORS = {"escalate": "#f5b4b4", "review": "#ffec99", "proceed": "#cceccc"}
@@ -92,9 +92,9 @@ class DependencyCard(QFrame):
         layout.addLayout(self.actions)
 
     def _decide(self, decision):
-        reviewer = self.context["reviewer"]()
+        approver = self.context["approver"]()
         try:
-            entry = record_decision(self.card, decision, reviewer, self.context["paths"], self.context["policy"])
+            entry = record_decision(self.card, decision, approver, self.context["paths"], self.context["policy"])
         except ValueError as exc:
             QMessageBox.warning(self, "Decision not recorded", str(exc))
             return
@@ -113,12 +113,16 @@ class ReviewView(QWidget):
         super().__init__(parent)
         top = QHBoxLayout()
         self.overall = QLabel("Analyze a session to see results.")
-        top.addWidget(self.overall, stretch=1)
-        top.addWidget(QLabel("Reviewer ID:"))
-        self.reviewer = QLineEdit("seclead-01")
-        self.reviewer.setMaximumWidth(140)
-        self.reviewer.setToolTip("A role ID such as seclead-01, not your name")
-        top.addWidget(self.reviewer)
+        self.approver = approver_id()
+        label = QLabel(f"Approver: <b>{self.approver}</b>")
+        label.setToolTip("Pseudonymous approver ID, issued once. It is not your name and can't be edited here.")
+        top.addWidget(label)
+        # top.addWidget(self.overall, stretch=1)
+        # top.addWidget(QLabel("Approver:"))
+        # self.reviewer = QLineEdit(" ")
+        # self.reviewer.setMaximumWidth(140)
+        # self.reviewer.setToolTip("A role ID such as seclead-01, not your name")
+        # top.addWidget(self.reviewer)
 
         self.privacy = QLabel()
         self.privacy.setStyleSheet("color:#6a1b9a;")
@@ -146,7 +150,7 @@ class ReviewView(QWidget):
         self.privacy.setText(f"Privacy filter {privacy.get('policy_version', 'not applied')} applied: "
                              f"{withheld} field{'' if withheld == 1 else 's'} withheld, home folders masked.")
 
-        context = {"reviewer": lambda: self.reviewer.text().strip(), "paths": paths,
+        context = {"approver": lambda: self.approver, "paths": paths,
                    "policy": privacy.get("policy_version", "none")}
         self.body.addWidget(QLabel("<h3>Dependencies added or changed by the agent</h3>"))
         if not cards:

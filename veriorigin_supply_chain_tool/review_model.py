@@ -1,5 +1,8 @@
-# VeriOrigin review model: one card per dependency, with an explainable 0-100 risk score.
+# VeriOrigin review model: one card per dependency, with an explainable 0-100 risk score
+from datetime import date, timedelta
 
+RETENTION_DAYS = 90  # P-04: exported reviews are kept this long, then deleted by the owner
+RETENTION_OWNER = "supply chain security lead"
 SEVERITY_POINTS = {"high": 50, "medium": 25, "info": 0}
 REGISTRY_POINTS = {"unlisted": 25, "version_unlisted": 15, "unknown": 10, "listed": 0}
 SOURCE_POINTS = {"unlisted": 15, "unknown": 10, "listed": 0}
@@ -7,7 +10,7 @@ REACH_POINTS = {"staged_then_commit_succeeded": 10, "staged": 5}  # how far the 
 ESCALATE_AT, REVIEW_AT = 50, 25
 
 
-# Return (score, breakdown) for the findings that concern one dependency."""
+# Return (score, breakdown) for the findings that concern one dependency
 def risk_score(findings):
     severity = max((SEVERITY_POINTS.get(f.get("severity"), 0) for f in findings), default=0)
     registry = max((REGISTRY_POINTS.get(f.get("registry_status"), 10) for f in findings if "registry_status" in f), default=10)
@@ -117,13 +120,15 @@ def other_risks(report):
     return sorted(result, key=lambda row: (row["severity"] != "high", -row["count"], row["label"]))
 
 
-def export_text(report, cards, risks, decisions, events):
+def export_text(report, cards, risks, decisions, events, today=None):
     """Plain-language report for Export: the same content the reviewer sees on screen."""
     privacy = report.get("privacy", {})
     lines = [f"VeriOrigin review: session {report['session_id']}",
              f"Overall: {report['recommendation'].replace('_', ' ').upper()}",
              f"Privacy filter: {privacy.get('policy_version', 'not applied')}, "
-             f"{len(privacy.get('withheld_fields', []))} field(s) withheld", "", "DEPENDENCIES"]
+             f"{len(privacy.get('withheld_fields', []))} field(s) withheld",  # Add new date export functionality
+             f"Retain until: {((today or date.today()) + timedelta(days=RETENTION_DAYS)).isoformat()} "
+             f"({RETENTION_DAYS} days, P-04) | Deletion owner: {RETENTION_OWNER}", "", "DEPENDENCIES"]
     if not cards:
         lines.append("  No dependency changes in this session.")
     for card in cards:

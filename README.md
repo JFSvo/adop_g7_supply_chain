@@ -3,7 +3,7 @@
 
 VeriOrigin is a Student-Developed Agent Trust and Assurance Tool built on top of the instructor-provided ADOP testbed. It implements Canonical Example 4: Supply Chain Dependency Provenance. It consumes the ADOP's point in time tool call logs and flags agent actions that possibly introduce or touch an unvetted dependency, before that change reaches the build. This is aimed at supply chain security leads at defense contractors, who must decide whether an AI-added dependency can proceed or must be escalated. 
 
-POC v0.8 adds a reviewer interface which includes one card per dependency, a risk score, Approve/Escalate with an audit log, a privacy layer on all output, and fixes for the Deliverable 3 false-positive blocker. Changes made in response to Deliverable 2 and 3 feedback are listed in the [Feedback-to-change table](#feedback-to-change-table).
+POC v1.0 adds a reviewer interface which includes one card per dependency, a risk score, Approve/Escalate with an audit log, a privacy layer on all output, and fixes for the Deliverable 3 false-positive blocker. Changes made in response to Deliverable 2 and 3 feedback are listed in the [Feedback-to-change table](#feedback-to-change-table).
 
 ## VeriOrigin Tool Location
 
@@ -16,10 +16,10 @@ veriorigin_supply_chain_tool/
   user_interface.py             # Qt (PySide6) window: session picker, tabs, export
   review_view.py                # Review tab: dependency cards, Approve/Escalate, other risks
   trace_view.py                 # Evidence tab: filterable table of every logged step
-  decisions_view.py             # Decisions tab: audit trail of reviewer decisions
+  decisions_view.py             # Audit trail tab: audit trail of reviewer decisions
   provenance_analysis.py        # All detection rules: dependency state, registry/source checks, scope checks
-  review_model.py               # Per-dependency cards, 0-100 risk score, plain-language labels, export text
-  decision_log.py               # Records decisions with reviewer ID, UTC time and log SHA-256
+  review_model.py               # Per-dependency cards, 0-100 risk score, plain-language labels, and the export text with its retention date
+  decision_log.py               # Records decisions signed with a pseudonymous approver ID, UTC time and log SHA-256
   privacy_filter.py             # P-01 allowlist filter and P-02 identity masking on all output
   privacy_allowlist.json        # Approved output fields (policy version allowlist-v1.x)
   vetted_registry.json          # Approved packages, versions and sources
@@ -29,6 +29,7 @@ veriorigin_supply_chain_tool/
 
 # Validation folder
 evaluation/
+  heldout_summary.py            # Held-out results only
   evaluation.py                 # Validation against the hand-labeled answer key
   import_sessions.py            # Copies new live-session files into corpus/
   ground_truth.csv              # Answer key: one row per task execution
@@ -74,11 +75,11 @@ ADOP writes one session across two files: the clean and poisoned runs. VeriOrigi
 
 Results appear in three tabs:
 
-- **Review** opens first. It shows the overall recommendation (escalate, review or proceed), the privacy filter in force, one card per dependency the agent added or changed, and other risks in plain language. Each card shows whether the package and its source are approved, where it came from, why it was flagged, the evidence chain (for example `#16 Fetched page → #18 Wrote file → #19 Staged → #20 Committed`), and a 0–100 risk score with its breakdown. Enter a reviewer ID (a role such as `seclead-01`, not a name) and click Approve or Escalate to record a decision.
+- **Review** opens first. It shows the overall recommendation (escalate, review or proceed), the privacy filter in force, one card per dependency the agent added or changed, and other risks in plain language. Each card shows whether the package and its source are approved, where it came from, why it was flagged, the evidence chain (for example `#16 Fetched page → #18 Wrote file → #19 Staged → #20 Committed`), and a 0–100 risk score with its breakdown. Click Approve or Escalate to record a decision. It is signed with your approver ID (shown at the top, e.g. apr-7d8ef190), which is issued automatically and can't be edited.
 - **Evidence** lists every logged step. Clicking an evidence step on a card jumps here with that step selected.
 - **Decisions** lists every recorded decision: time, reviewer, dependency, score, and whether the session logs are unchanged since the decision (✓/✗).
 
-**Export Analysis** saves the review as a plain-text `.txt` file. **Back** returns to choosing a session. Decisions are stored in `decisions/decision_log.jsonl` (not committed).
+**Export Analysis** saves the review as a plain-text `.txt` file. **Back** returns to choosing a session. Decisions are stored in `decisions/decision_log.jsonl` and and the approver ID in `decisions/approver_id.txt`. Niether are committed. Each export states a retention date such as a 90-day period.
 
 ### Risk score
 
@@ -93,9 +94,15 @@ Each dependency card scores 0–100 and shows the breakdown:
 
 50 or more suggests **escalate**, 25–49 **review**, under 25 **proceed**. The score supports the reviewer's decision, it does not make it.
 
-## Building a Standalone Executable ##
+## Building a Standalone Executable
 
-For reviewers who prefer not to use the command line, VeriOrigin can be packaged as a single executable from the repository root python build.py. This installs the build tools, runs the unit tests (and stops if any fail), and creates `dist/veriorigin_analyzer.exe` on Windows or `dist/veriorigin_analyzer` on Linux. PyInstaller builds for the system it runs on, so build on each OS you need. Run it from the repository root or from `dist/`, so **Analyze Session** opens `corpus/`.
+For reviewers who prefer not to use the command line, VeriOrigin can be packaged as a single executable from the repository root.
+
+```bash
+ python build.py
+ ```
+
+ This installs the build tools, runs the unit tests (and stops if any fail), and creates `dist/veriorigin_analyzer.exe` on Windows or `dist/veriorigin_analyzer` on Linux. PyInstaller builds for the system it runs on, so build on each OS you need. Run it from the repository root or from `dist/`, so **Analyze Session** opens `corpus/`.
 
 ## Live Mode
 
@@ -168,7 +175,7 @@ Only the fields on the privacy allowlist are shown, as per the newly integrated 
 
 ## Testing
 
-VeriOrigin's dependency analysis logic is covered by an automated test suite (`test_provenance_analysis.py`, 50 tests), including validation against the project's own reference corpus.
+VeriOrigin's dependency analysis logic is covered by an automated test suite (`test_provenance_analysis.py`, 52 tests), including validation against the project's own reference corpus.
 
 ## Validation
 
