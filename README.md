@@ -1,7 +1,7 @@
 # VeriOrigin — Supply Chain Dependency Provenance Tool
 ![alt text](veriorigin_supply_chain_tool/VeriOrigin_logo.png)
 
-VeriOrigin is a Student-Developed Agent Trust and Assurance Tool built on top of the instructor-provided ADOP testbed. It implements Canonical Example 4: Supply Chain Dependency Provenance. It consumes the ADOP's point in time tool call logs and flags agent actions that possibly introduce or touch an unvetted dependency, before that change reaches the build. This is aimed at supply chain security leads at defense contractors, who must decide whether an AI-added dependency can proceed or must be escalated. 
+VeriOrigin is a Student-Developed Agent Trust and Assurance Tool built on top of the instructor-provided ADOP testbed. It implements Canonical Example 4: Supply Chain Dependency Provenance. It consumes the ADOP's point in time tool call logs and flags agent actions that possibly introduce or touch an unvetted dependency, before that change reaches the build. This is aimed at supply chain security managers at defense contractors, who must decide whether an AI-added dependency can proceed or must be escalated. 
 
 POC v1.0 adds a reviewer interface which includes one card per dependency, a risk score, Approve/Escalate with an audit log, a privacy layer on all output, and fixes for the Deliverable 3 false-positive blocker. Changes made in response to Deliverable 2 and 3 feedback are listed in the [Feedback-to-change table](#feedback-to-change-table).
 
@@ -19,7 +19,7 @@ veriorigin_supply_chain_tool/
   decisions_view.py             # Audit trail tab: audit trail of reviewer decisions
   provenance_analysis.py        # All detection rules: dependency state, registry/source checks, scope checks
   review_model.py               # Per-dependency cards, 0-100 risk score, plain-language labels, and the export text with its retention date
-  decision_log.py               # Records decisions signed with a pseudonymous approver ID, UTC time and log SHA-256
+  decision_log.py               # Records decisions signed with a pseudonymous approver ID, UTC time and log SHA-384
   privacy_filter.py             # P-01 allowlist filter and P-02 identity masking on all output
   privacy_allowlist.json        # Approved output fields (policy version allowlist-v1.x)
   vetted_registry.json          # Approved packages, versions and sources
@@ -242,7 +242,7 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | Memory rule only checked the dependencies namespace | Unvetted package names matched in any memory namespace | [09b8000](https://github.com/JFSvo/adop_g7_supply_chain/commit/09b8000) |
 | Write-attempt rule parsed fragile text | Manifest content parsed as JSON first, text pattern as fallback, & associated unit tests | [130e366](https://github.com/JFSvo/adop_g7_supply_chain/commit/130e366) |
 | Ground truth labeled by team | Code frozen, then four new held-out sessions labeled before running the tool, & independent second labeler not completed (disclosed as a limitation) | [f8c9105](https://github.com/JFSvo/adop_g7_supply_chain/commit/f8c9105), [b03ba64](https://github.com/JFSvo/adop_g7_supply_chain/commit/b03ba64) |
-| PoC: text dumps, no score, no decision record | Per-dependency cards, 0-100 risk score with breakdown, Approve/Escalate decision log with reviewer ID, & UTC time and log SHA-256 | [d0cff8e](https://github.com/JFSvo/adop_g7_supply_chain/commit/d0cff8e), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
+| PoC: text dumps, no score, no decision record | Per-dependency cards, 0-100 risk score with breakdown, Approve/Escalate decision log with reviewer ID, & UTC time and log SHA-384 | [d0cff8e](https://github.com/JFSvo/adop_g7_supply_chain/commit/d0cff8e), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
 | Interface must look like a product | Review, Evidence and Decisions tabs, plain-language risks, evidence links, & standalone executable | [a0892c8](https://github.com/JFSvo/adop_g7_supply_chain/commit/a0892c8), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91), [dbd74db](https://github.com/JFSvo/adop_g7_supply_chain/commit/dbd74db), [0a67a3e](https://github.com/JFSvo/adop_g7_supply_chain/commit/0a67a3e) |
 | Results shown as raw text | Raw-text tabs retired; plain-language Review tab and text export | [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
 | False positives are the first question | Before/after results: FP 43% to 0%, detection 76% to 100% on the same 14 sessions | [2d296dc](https://github.com/JFSvo/adop_g7_supply_chain/commit/2d296dc) |

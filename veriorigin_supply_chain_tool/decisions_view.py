@@ -6,14 +6,14 @@ from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QTableWidgetIte
 
 from decision_log import DEFAULT_LOG, logs_unchanged, read_decisions
 
-COLUMNS = ["Time (UTC)", "Reviewer", "Session", "Dependency", "Decision", "Score", "Logs unchanged"]
+COLUMNS = ["Time (UTC)", "Approver", "Session", "Dependency", "Decision", "Score", "Logs unchanged"]
 
 
 class DecisionsView(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.note = QLabel("Every decision records who, when, and a fingerprint (SHA-256) of the logs "
-                           "it was based on. A ✗ means a log changed after the decision.")
+        self.note = QLabel("Every approval or escalation is logged with a SHA-384 hash. "
+                           "A ✗ means the evidence changed after the decision was made.")
         self.note.setWordWrap(True)
         self.table = QTableWidget(0, len(COLUMNS))
         self.table.setHorizontalHeaderLabels(COLUMNS)

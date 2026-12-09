@@ -80,7 +80,7 @@ class VeriOrigin_UI(QWidget):
         self.tabs.addTab(self.trace_view, "Evidence")         # the raw steps behind each finding
 
         self.decisions_view = DecisionsView()
-        self.tabs.addTab(self.decisions_view, "Decisions")    # audit trail of Approve/Escalate
+        self.tabs.addTab(self.decisions_view, "Audit Trail")    # audit trail of Approve/Escalate
 
         self.review_view.evidence_clicked.connect(self.show_evidence)
         self.tabs.currentChanged.connect(

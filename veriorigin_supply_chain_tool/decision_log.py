@@ -36,8 +36,9 @@ def file_label(path):
     return f"{path.parent.name}/{path.name}"
 
 
-def hash_files(paths):
-    return {file_label(path): hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in paths}
+# SHA-384: the hash NSA's CNSA 2.0 suite requires for national security systems (FIPS 180-4)
+def hash_files(paths, algorithm="sha384"):
+    return {file_label(path): hashlib.new(algorithm, Path(path).read_bytes()).hexdigest() for path in paths}
 
 
 def record_decision(card, decision, reviewer_id, analyzed_paths, policy_version, log_path=None):
@@ -56,7 +57,7 @@ def record_decision(card, decision, reviewer_id, analyzed_paths, policy_version,
         "suggested_action": card["suggested_action"],
         "evidence_seq": card["evidence_seq"],
         "allowlist_version": policy_version,
-        "log_sha256": hash_files(analyzed_paths),
+        "log_sha384": hash_files(analyzed_paths),
     }
     log_path = Path(log_path or DEFAULT_LOG)
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -72,6 +73,8 @@ def read_decisions(log_path=None):
     return [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-# True if the log files still match the hashes recorded with the decision."""
+# True if the log files still match the hashes recorded with the decision
 def logs_unchanged(entry, analyzed_paths):
-    return hash_files(analyzed_paths) == entry["log_sha256"]
+    if "log_sha384" in entry:
+        return hash_files(analyzed_paths) == entry["log_sha384"]
+    return hash_files(analyzed_paths, "sha256") == entry["log_sha256"]  # decisions recorded before the switch
