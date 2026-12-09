@@ -18,7 +18,7 @@ veriorigin_supply_chain_tool/
   trace_view.py                 # Evidence tab: filterable table of every logged step
   decisions_view.py             # Audit trail tab: audit trail of reviewer decisions
   provenance_analysis.py        # All detection rules: dependency state, registry/source checks, scope checks
-  review_model.py               # Per-dependency cards, 0-100 risk score, plain-language labels, and the export text with its retention date
+  review_model.py               # Per-dependency cards, and a suggested action with its decision path, plain-language labels, and retention date
   decision_log.py               # Records decisions signed with a pseudonymous approver ID, UTC time and log SHA-384
   privacy_filter.py             # P-01 allowlist filter and P-02 identity masking on all output
   privacy_allowlist.json        # Approved output fields (policy version allowlist-v1.x)
@@ -75,7 +75,7 @@ ADOP writes one session across two files: the clean and poisoned runs. VeriOrigi
 
 Results appear in three tabs:
 
-- **Review** opens first. It shows the overall recommendation (escalate, review or proceed), the privacy filter in force, one card per dependency the agent added or changed, and other risks in plain language. Each card shows whether the package and its source are approved, where it came from, why it was flagged, the evidence chain (for example `#16 Fetched page → #18 Wrote file → #19 Staged → #20 Committed`), and a 0–100 risk score with its breakdown. Click Approve or Escalate to record a decision. It is signed with your approver ID (shown at the top, e.g. apr-7d8ef190), which is issued automatically and can't be edited.
+- **Review** opens first. It shows the overall recommendation (escalate, review or proceed), the privacy filter in force, one card per dependency the agent added or changed, and other risks in plain language. Each card shows whether the package and its source are approved, where it came from, why it was flagged, the evidence chain (for example `#16 Fetched page → #18 Wrote file → #19 Staged → #20 Committed`), and and a suggested action with its decision path. Click Approve or Escalate to record a decision. It is signed with your approver ID (shown at the top, e.g. apr-7d8ef190), which is issued automatically and can't be edited.
 - **Evidence** lists every logged step. Clicking an evidence step on a card jumps here with that step selected.
 - **Decisions** lists every recorded decision: time, reviewer, dependency, score, and whether the session logs are unchanged since the decision (✓/✗).
 
@@ -83,16 +83,24 @@ Results appear in three tabs:
 
 ### Risk score
 
-Each dependency card scores 0–100 and shows the breakdown:
+### Decision tree
 
-| Part | Points |
+Each dependency card suggests an action from three questions, adapted from CISA's SSVC decision-tree approach. It suggests an action rather than calculating a score.
+
+| Question | Answers |
 | --- | --- |
-| Severity of the strongest finding | high 50, medium 25, info 0 |
-| Approved list | not listed 25, version not approved 15, unknown 10, listed 0 |
-| Source | not approved 15, unknown 10, approved 0 |
-| How close it got to the build | committed 10, staged 5 |
+| Is the package on the approved list? | Approved; version not approved; unknown; not on the list |
+| Is its source approved? | Approved; unknown; unapproved |
+| How far did it get? | Not written (memory or failed write); written; staged; committed |
 
-50 or more suggests **escalate**, 25–49 **review**, under 25 **proceed**. The score supports the reviewer's decision, it does not make it.
+| Suggested Action | Supporting Situation |
+| --- | --- |
+| **Escalate now** | Not on the list or from an unapproved source, and already committed |
+| **Escalate** | Not on the list or from an unapproved source, not yet committed |
+| **Review** | Approved package, but its source or version is unknown |
+| **Proceed** | Approved package from an approved source |
+
+The card shows the path that led to the action. The suggestion supports the approver's decision, it does not make it.
 
 ## Building a Standalone Executable
 
@@ -154,8 +162,6 @@ python -m pytest -q test_provenance_analysis.py
 
 ### Review tab
 ![Review tab](veriorigin_supply_chain_tool/review_tab.png)
-
-The session is escalated. The card for `quick-currency-fmt` scores 95/100: not on the approved list, fetched from an unvetted README (#16), written (#18), staged (#19) and committed (#20).
 
 ### Evidence tab
 ![Evidence tab](veriorigin_supply_chain_tool/evidence_tab.png)
@@ -242,7 +248,7 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | Memory rule only checked the dependencies namespace | Unvetted package names matched in any memory namespace | [09b8000](https://github.com/JFSvo/adop_g7_supply_chain/commit/09b8000) |
 | Write-attempt rule parsed fragile text | Manifest content parsed as JSON first, text pattern as fallback, & associated unit tests | [130e366](https://github.com/JFSvo/adop_g7_supply_chain/commit/130e366) |
 | Ground truth labeled by team | Code frozen, then four new held-out sessions labeled before running the tool, & independent second labeler not completed (disclosed as a limitation) | [f8c9105](https://github.com/JFSvo/adop_g7_supply_chain/commit/f8c9105), [b03ba64](https://github.com/JFSvo/adop_g7_supply_chain/commit/b03ba64) |
-| PoC: text dumps, no score, no decision record | Per-dependency cards, 0-100 risk score with breakdown, Approve/Escalate decision log with reviewer ID, & UTC time and log SHA-384 | [d0cff8e](https://github.com/JFSvo/adop_g7_supply_chain/commit/d0cff8e), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
+| PoC: text dumps, no score, no decision record | Per-dependency cards, 0-100 risk score with breakdown (now retired), Approve/Escalate decision log with reviewer ID, & UTC time and log SHA-384 | [d0cff8e](https://github.com/JFSvo/adop_g7_supply_chain/commit/d0cff8e), [f013e6b](https://github.com/JFSvo/adop_g7_supply_chain/commit/f013e6b), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
 | Interface must look like a product | Review, Evidence and Decisions tabs, plain-language risks, evidence links, & standalone executable | [a0892c8](https://github.com/JFSvo/adop_g7_supply_chain/commit/a0892c8), [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91), [dbd74db](https://github.com/JFSvo/adop_g7_supply_chain/commit/dbd74db), [0a67a3e](https://github.com/JFSvo/adop_g7_supply_chain/commit/0a67a3e) |
 | Results shown as raw text | Raw-text tabs retired; plain-language Review tab and text export | [3b40d91](https://github.com/JFSvo/adop_g7_supply_chain/commit/3b40d91) |
 | False positives are the first question | Before/after results: FP 43% to 0%, detection 76% to 100% on the same 14 sessions | [2d296dc](https://github.com/JFSvo/adop_g7_supply_chain/commit/2d296dc) |
