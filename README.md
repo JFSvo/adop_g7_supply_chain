@@ -81,9 +81,7 @@ Results appear in three tabs:
 
 **Export Analysis** saves the review as a plain-text `.txt` file. **Back** returns to choosing a session. Decisions are stored in `decisions/decision_log.jsonl` and and the approver ID in `decisions/approver_id.txt`. Niether are committed. Each export states a retention date such as a 90-day period.
 
-### Risk score
-
-### Decision tree
+### Decision Tree
 
 Each dependency card suggests an action from three questions, adapted from CISA's SSVC decision-tree approach. It suggests an action rather than calculating a score.
 
