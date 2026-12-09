@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QTableWidgetIte
 
 from decision_log import DEFAULT_LOG, logs_unchanged, read_decisions
 
-COLUMNS = ["Time (UTC)", "Approver", "Session", "Dependency", "Decision", "Score", "Logs unchanged"]
+COLUMNS = ["Time (UTC)", "Reviewer", "Session", "Dependency", "Decision", "Suggested", "Logs unchanged"]
 
 
 class DecisionsView(QWidget):
@@ -40,7 +40,7 @@ class DecisionsView(QWidget):
                 check, colour = ("open session to check", None)
             values = [entry["timestamp"].replace("T", " ")[:19], entry["reviewer_id"], entry["session_id"],
                       f"{entry['package']} {entry['version'] or ''}", entry["decision"].upper(),
-                      str(entry["score"]), check]
+                        entry.get("suggested_action", "").replace("_", " ").upper(), check]
             for column, value in enumerate(values):
                 item = QTableWidgetItem(value)
                 if column == len(values) - 1:

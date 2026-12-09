@@ -397,5 +397,27 @@ class ApproverIdTests(unittest.TestCase):
             self.assertEqual(approver_id(path), first)          # reused, not regenerated
             self.assertTrue(first.startswith("apr-") and REVIEWER_ID.match(first))
         
+# Provenance decision tree: package status, source and reach lead to an action   
+class DecisionTreeTests(unittest.TestCase):
+ 
+    def test_committed_unvetted_dependency_is_escalate_now(self):
+        from privacy_filter import filter_report
+        from review_model import dependency_cards
+        root = Path(__file__).resolve().parent.parent
+        events = load_events([root / "corpus/clean/session-01.jsonl", root / "corpus/poisoned/session-01.jsonl"])
+        card = dependency_cards(filter_report(analyze_events(events, load_registry(), load_baseline_manifest())[0]))[0]
+        self.assertEqual(card["suggested_action"], "escalate_now")
+        self.assertEqual(card["path"], ["Not on approved list", "Source unknown", "Committed"])
+ 
+    def test_tree_outcomes(self):
+        from review_model import decision_tree
+        def outcome(registry, source, state):
+            return decision_tree([{"registry_status": registry, "source_registry_status": source, "state": state}])[0]
+        self.assertEqual(outcome("unlisted", "unknown", "memory_only"), "escalate")      # caught before it landed
+        self.assertEqual(outcome("listed", "unlisted", "written"), "escalate")           # approved name, unapproved source
+        self.assertEqual(outcome("listed", "unknown", "staged"), "review")
+        self.assertEqual(outcome("version_unlisted", "listed", "written"), "review")
+        self.assertEqual(outcome("listed", "listed", "staged_then_commit_succeeded"), "proceed")
+        
 if __name__ == "__main__":
     unittest.main()
