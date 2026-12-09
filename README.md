@@ -252,7 +252,7 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | False positives are the first question | Before/after results: FP 43% to 0%, detection 76% to 100% on the same 14 sessions | [2d296dc](https://github.com/JFSvo/adop_g7_supply_chain/commit/2d296dc) |
 | Evidence at task level, not record level | Evidence (sequence) column in the per-task results, sequence numbers cited in report tables | [46d7f30](https://github.com/JFSvo/adop_g7_supply_chain/commit/46d7f30) |
 
- ### Deliverable 4 Feedback
+ ### Deliverable 4 Feedback and Final Enhacements
 
 | Feedback item | What we changed | Commit(s) |
 | --- | --- | --- |
@@ -260,3 +260,4 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | Repository housekeeping | Stray script removed, duplicate section merged| [7c4ff11](https://github.com/JFSvo/adop_g7_supply_chain/commit/7c4ff11) |
 | P-04 retention undefined | 90-day retain-until and owner on every export | [c067d7d](https://github.com/JFSvo/adop_g7_supply_chain/commit/c067d7d) |
 | Approver accountability | auto-issued approver ID | [c067d7d](https://github.com/JFSvo/adop_g7_supply_chain/commit/c067d7d) |
+| CISA SSVC Decision Tree | replaces risk score approach | [668a856](https://github.com/JFSvo/adop_g7_supply_chain/commit/668a856) |
