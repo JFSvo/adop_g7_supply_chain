@@ -2,6 +2,7 @@ from datetime import date, timedelta
  
 RETENTION_DAYS = 90  # P-04: exported reviews are kept this long, then deleted by the owner
 RETENTION_OWNER = "supply chain security lead"
+
 # Provenance decision tree (SSVC-style): three questions lead to an action, not a number.
 PACKAGE_RANK = {"listed": 0, "unknown": 1, "version_unlisted": 2, "unlisted": 3}
 SOURCE_RANK = {"listed": 0, "unknown": 1, "unlisted": 2}

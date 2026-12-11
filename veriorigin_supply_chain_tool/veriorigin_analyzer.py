@@ -1,46 +1,50 @@
 import sys
 from pathlib import Path
- 
-from provenance_analysis import analyze_events, load_events, load_registry, with_companions, load_baseline_manifest
-from privacy_filter import filter_event, filter_report
-from review_model import dependency_cards, export_text, other_risks
-from decision_log import read_decisions
- 
-from PySide6.QtWidgets import QApplication
+
+from PySide6.QtCore import QSettings, QTimer
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from privacy_filter import mask_identity
+from session_pipeline import analyze_session, scan_corpus
 from user_interface import VeriOrigin_UI
- 
-# VeriOrigin's primary application file that calls all necessary modules to to perform data pre-processing, analysis, and GUI output
- 
-PROJECT = Path(__file__).resolve().parent.parent
-file_path = None
+
+# VeriOrigin's entry point: wires the GUI signals to the analysis pipeline.
+SETTINGS = QSettings("VeriOrigin", "VeriOrigin Analyzer")
+
+
 def on_file_selected(window, path):
     try:
-        paths = with_companions([path])
-        events = load_events(paths)
-        reports = analyze_events(events, load_registry(), load_baseline_manifest())
-        # P-01/P-02: only allowlisted, identity-masked fields reach the interface and the export.
-        reports = [filter_report(report) for report in reports]
-        events = [filter_event(event) for event in events]
+        result = analyze_session(path)
     except (OSError, ValueError) as exc:
-        from PySide6.QtWidgets import QMessageBox
-        QMessageBox.warning(window, "Session could not be analyzed", str(exc))
+        QMessageBox.warning(window, "Session could not be analyzed", mask_identity(str(exc)))
         return
+    window.show_session(result)
+
+
+def on_corpus_selected(window, folder):
+    SETTINGS.setValue("corpus_dir", folder)
+    try:
+        results, failed = scan_corpus(folder)
+    except (OSError, ValueError) as exc:
+        QMessageBox.warning(window, "Corpus could not be scanned", mask_identity(str(exc)))
         return
-    if not reports:
-        return
-    report = reports[0]  # one session per selected file (its companion file is the same session)
-    cards = dependency_cards(report)
-    risks = other_risks(report)
-    window.show_results(report, cards, risks, events, paths,
-                        lambda: export_text(report, cards, risks, read_decisions(), events))
+    window.show_corpus(folder, results, failed)
+
 
 def main():
     app = QApplication(sys.argv)
     window = VeriOrigin_UI()
     window.file_selected.connect(lambda path: on_file_selected(window, path))
+    window.corpus_selected.connect(lambda folder: on_corpus_selected(window, folder))
     window.show()
+
+    # Reopen the last corpus once the event loop is running, so the window paints first.
+    saved = SETTINGS.value("corpus_dir")
+    if saved and Path(saved).is_dir():
+        QTimer.singleShot(0, lambda: on_corpus_selected(window, saved))
+
     sys.exit(app.exec())
- 
- 
+
+
 if __name__ == "__main__":
     main()
