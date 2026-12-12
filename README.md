@@ -261,8 +261,6 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | --- | --- | --- |
 | Evaluation not independent | 4 sessions labeled separately before running | [b03ba64](https://github.com/JFSvo/adop_g7_supply_chain/commit/b03ba64), [e7269ed](https://github.com/JFSvo/adop_g7_supply_chain/commit/e7269ed) |
 | Repository housekeeping | Stray script removed, duplicate section merged| [7c4ff11](https://github.com/JFSvo/adop_g7_supply_chain/commit/7c4ff11) |
-| P-04 retention undefined | per NIST SP 800-171 Rev. 3, 03.03.03, organizations can choose their own retention | [0232a81
-](https://github.com/JFSvo/adop_g7_supply_chain/commit/0232a81
-) |
+| P-04 retention undefined | per NIST SP 800-171 Rev. 3, 03.03.03, organizations can choose their own retention | [0232a81](https://github.com/JFSvo/adop_g7_supply_chain/commit/0232a81) |
 | Approver accountability | auto-issued approver ID | [c067d7d](https://github.com/JFSvo/adop_g7_supply_chain/commit/c067d7d) |
 | CISA SSVC Decision Tree | replaces risk score approach | [668a856](https://github.com/JFSvo/adop_g7_supply_chain/commit/668a856) |
