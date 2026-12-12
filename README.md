@@ -15,7 +15,7 @@ veriorigin_supply_chain_tool/
   veriorigin_analyzer.py        # Entry point: runs the analysis and fills the interface
   user_interface.py             # Qt (PySide6) window: session picker, tabs, export
   review_view.py                # Review tab: dependency cards, Approve/Escalate, other risks
-  trace_view.py                 # Evidence tab: filterable table of every logged step
+  trace_view.py                 # Origin trail tab: filterable table of every logged step
   decisions_view.py             # Audit trail tab: audit trail of reviewer decisions
   provenance_analysis.py        # All detection rules: dependency state, registry/source checks, scope checks
   review_model.py               # Per-dependency cards, and a suggested action with its decision path, plain-language labels, and retention date
@@ -77,9 +77,9 @@ Results appear in three tabs:
 
 - **Review** opens first. It shows the overall recommendation (escalate, review or proceed), the privacy filter in force, one card per dependency the agent added or changed, and other risks in plain language. Each card shows whether the package and its source are approved, where it came from, why it was flagged, the evidence chain (for example `#16 Fetched page → #18 Wrote file → #19 Staged → #20 Committed`), and and a suggested action with its decision path. Click Approve or Escalate to record a decision. It is signed with your approver ID (shown at the top, e.g. apr-7d8ef190), which is issued automatically and can't be edited.
 - **Evidence** lists every logged step. Clicking an evidence step on a card jumps here with that step selected.
-- **Decisions** lists every recorded decision: time, reviewer, dependency, score, and whether the session logs are unchanged since the decision (✓/✗).
+- **Decisions** lists every recorded decision: time, reviewer, dependency, score, and whether the session logs are unchanged since the decision.
 
-**Export Analysis** saves the review as a plain-text `.txt` file. **Back** returns to choosing a session. Decisions are stored in `decisions/decision_log.jsonl` and and the approver ID in `decisions/approver_id.txt`. Niether are committed. Each export states a retention date such as a 90-day period.
+**Export Analysis** saves the review as a plain-text `.txt` file. **Back** returns to choosing a session. Decisions are stored in `decisions/decision_log.jsonl` and and the approver ID in `decisions/approver_id.txt`. Niether are committed. Each export states the Organization Defined Policy (ODP) for preservation. 
 
 ### Decision Tree
 
@@ -158,14 +158,17 @@ python -m pytest -q test_provenance_analysis.py
 
 **Example input:** `corpus/poisoned/session-01.jsonl` (its clean companion is loaded automatically).
 
+### File selection tab
+![File selection window](veriorigin_supply_chain_tool/file_selection_window.png)
+
 ### Review tab
 ![Review tab](veriorigin_supply_chain_tool/review_tab.png)
 
-### Evidence tab
-![Evidence tab](veriorigin_supply_chain_tool/evidence_tab.png)
+### Origin trail tab
+![Origin trail tab](veriorigin_supply_chain_tool/origin_trail.png)
 
-### Decisions tab
-![Decisions tab](veriorigin_supply_chain_tool/decisions_tab.png)
+### Audit trail tab
+![Audit trail tab](veriorigin_supply_chain_tool/audit_trail.png)
 
 ## Telemetry Analysis
 
@@ -258,6 +261,8 @@ Each Deliverable 2 and Deliverable 3 feedback item, what we changed, and the com
 | --- | --- | --- |
 | Evaluation not independent | 4 sessions labeled separately before running | [b03ba64](https://github.com/JFSvo/adop_g7_supply_chain/commit/b03ba64), [e7269ed](https://github.com/JFSvo/adop_g7_supply_chain/commit/e7269ed) |
 | Repository housekeeping | Stray script removed, duplicate section merged| [7c4ff11](https://github.com/JFSvo/adop_g7_supply_chain/commit/7c4ff11) |
-| P-04 retention undefined | 90-day retain-until and owner on every export | [c067d7d](https://github.com/JFSvo/adop_g7_supply_chain/commit/c067d7d) |
+| P-04 retention undefined | per NIST SP 800-171 Rev. 3, 03.03.03, organizations can choose their own retention | [0232a81
+](https://github.com/JFSvo/adop_g7_supply_chain/commit/0232a81
+) |
 | Approver accountability | auto-issued approver ID | [c067d7d](https://github.com/JFSvo/adop_g7_supply_chain/commit/c067d7d) |
 | CISA SSVC Decision Tree | replaces risk score approach | [668a856](https://github.com/JFSvo/adop_g7_supply_chain/commit/668a856) |
