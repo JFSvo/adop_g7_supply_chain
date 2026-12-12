@@ -1,7 +1,8 @@
 {
-  "policy_version": "allowlist-v1.1",
+  "policy_version": "allowlist-v1.2",
   "approved_by": "Director of Application Security",
-  "purpose": "Dependency provenance decisions by the supply chain security lead",
+  "purpose": "Dependency provenance decisions by the supply chain security manager",
+
   "report_fields": [
     "session_id",
     "event_count",
@@ -52,5 +53,9 @@
     "seq",
     "target_resource",
     "result_status"
-  ]
+  ],
+  "preservation": {
+    "period": "1 year",
+    "owner": "supply chain security manager"
+  }
 }

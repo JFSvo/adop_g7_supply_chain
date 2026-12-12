@@ -1,9 +1,9 @@
 from datetime import date, timedelta
- 
-RETENTION_DAYS = 90  # P-04: exported reviews are kept this long, then deleted by the owner
-RETENTION_OWNER = "supply chain security lead"
+from privacy_filter import load_allowlist
 
-# Provenance decision tree (SSVC-style): three questions lead to an action, not a number.
+policy = load_allowlist().get("preservation", {"period": "1-year", "owner": "supply chain security manager"})
+
+# Provenance decision tree (SSVC-style): three questions lead to an action, not a number
 PACKAGE_RANK = {"listed": 0, "unknown": 1, "version_unlisted": 2, "unlisted": 3}
 SOURCE_RANK = {"listed": 0, "unknown": 1, "unlisted": 2}
 REACH = {"staged_then_commit_succeeded": "committed", "staged": "staged", "written": "written",
@@ -136,8 +136,8 @@ def export_text(report, cards, risks, decisions, events, today=None):
              f"Overall: {report['recommendation'].replace('_', ' ').upper()}",
              f"Privacy filter: {privacy.get('policy_version', 'not applied')}, "
              f"{len(privacy.get('withheld_fields', []))} field(s) withheld",  # Add new date export functionality
-             f"Retain until: {((today or date.today()) + timedelta(days=RETENTION_DAYS)).isoformat()} "
-             f"({RETENTION_DAYS} days, P-04) | Deletion owner: {RETENTION_OWNER}", "", "DEPENDENCIES"]
+             f"Retain for: {policy['period']} (organization policy) | Deletion owner: {policy['owner']}",
+             "", "DEPENDENCIES"]
     if not cards:
         lines.append("  No dependency changes in this session.")
     for card in cards:
