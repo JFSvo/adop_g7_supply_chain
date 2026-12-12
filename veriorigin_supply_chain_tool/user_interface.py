@@ -100,7 +100,7 @@ class VeriOrigin_UI(QWidget):
         self.review_view = ReviewView()
         self.tabs.addTab(self.review_view, "Review")
         self.trace_view = TraceView()
-        self.tabs.addTab(self.trace_view, "Evidence")
+        self.tabs.addTab(self.trace_view, "Origin Trail")
         self.decisions_view = DecisionsView()
         self.tabs.addTab(self.decisions_view, "Audit Trail")
 

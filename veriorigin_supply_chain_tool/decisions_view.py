@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QTableWidgetIte
 
 from decision_log import DEFAULT_LOG, logs_unchanged, read_decisions
 
-COLUMNS = ["Time (UTC)", "Reviewer", "Session", "Dependency", "Decision", "Suggested", "Logs unchanged"]
+COLUMNS = ["Time (UTC)", "Approver", "Session", "Dependency", "Judgment", "Suggested", "Logs unchanged"]
 
 
 class DecisionsView(QWidget):

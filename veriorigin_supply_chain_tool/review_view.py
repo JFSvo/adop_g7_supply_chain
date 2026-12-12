@@ -61,7 +61,7 @@ class DependencyCard(QFrame):
         layout.addLayout(facts)
  
         chain = QHBoxLayout()
-        chain.addWidget(QLabel("<b>Evidence:</b>"))
+        chain.addWidget(QLabel("<b>Origin Trail:</b>"))
         for index, (seq, label) in enumerate(evidence_steps(card, events)):
             if index:
                 chain.addWidget(QLabel("→"))
